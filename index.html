@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Track - New Transaction</title>
+    <meta name="description" content="A clean and user-friendly interface for tracking your money. Add income or expenses quickly.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="main-layout">
+        <!-- Form Section -->
+        <div class="app-container">
+        <div class="glass-card">
+            <header>
+                <h1>New Transaction</h1>
+                <p>Track your cash flow</p>
+            </header>
+
+            <form id="transaction-form" aria-label="Transaction Entry Form">
+                <!-- Transaction Type Toggle -->
+                <div class="form-group type-toggle-wrapper">
+                    <label>Transaction Type</label>
+                    <div class="type-toggle">
+                        <input type="radio" id="type-income" name="transaction-type" value="income">
+                        <label for="type-income" class="toggle-btn income-btn" tabindex="0">
+                            <span class="icon">💰</span> Income
+                        </label>
+                        
+                        <input type="radio" id="type-expense" name="transaction-type" value="expense" checked>
+                        <label for="type-expense" class="toggle-btn expense-btn" tabindex="0">
+                            <span class="icon">💸</span> Expense
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Amount Input -->
+                <div class="form-group amount-wrapper">
+                    <label for="amount">Amount</label>
+                    <div class="amount-input-container" id="amount-container">
+                        <div class="currency-chip" id="currency-trigger" tabindex="0" role="button" aria-haspopup="listbox" aria-label="Select Currency">
+                            <span class="currency-flag" id="selected-currency-flag">🇮🇳</span>
+                            <span class="currency-code" id="selected-currency-code">INR</span>
+                            <span class="dropdown-arrow">▼</span>
+                        </div>
+                        <span class="currency-symbol" id="currency-symbol" aria-hidden="true">₹</span>
+                        <input type="number" id="amount" placeholder="Enter amount..." step="0.01" min="0" aria-label="Transaction Amount">
+                    </div>
+                    <div class="error-message" id="amount-error">Amount is required and must be valid.</div>
+                </div>
+
+                <!-- Description / Category Input -->
+                <div class="form-group">
+                    <label for="description">Description or Category</label>
+                    <textarea id="description" placeholder="Enter description..." rows="2" aria-label="Transaction Description"></textarea>
+                    <div class="error-message" id="description-error">Please enter a description.</div>
+                </div>
+
+                <!-- Date Input -->
+                <div class="form-group date-wrapper">
+                    <label for="date-trigger">Date</label>
+                    <div class="date-chip" id="date-trigger" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Select Date">
+                        <span class="date-icon">📅</span>
+                        <span class="date-text" id="selected-date-text">Today</span>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="button" class="submit-btn" id="submit-btn" aria-label="Submit Transaction">
+                    Add Expense
+                </button>
+            </form>
+        </div>
+        
+        <!-- Transaction History -->
+        <div class="glass-card history-container">
+            <div class="history-header">
+                <h3>Recent Transactions</h3>
+<button type="button" class="clear-btn" id="clear-data-btn">Clear All</button>
+            </div>
+            
+            <div class="history-filters">
+                <button type="button" class="type-filter active" data-filter="all">Both</button>
+                <button type="button" class="type-filter" data-filter="income">Income</button>
+                <button type="button" class="type-filter" data-filter="expense">Expense</button>
+            </div>
+            
+            <div class="history-list" id="history-list">
+                <!-- Data populated dynamically via JS -->
+            </div>
+        </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div class="dashboard-container">
+            <div class="glass-card dashboard-card">
+                <div class="dashboard-header">
+                    <h2>Analytics Overview</h2>
+                    <div class="dashboard-toggles">
+                        <button type="button" class="toggle-view" id="view-daily">Daily</button>
+                        <button type="button" class="toggle-view" id="view-weekly">Weekly</button>
+                        <button type="button" class="toggle-view active" id="view-monthly">Monthly</button>
+                        <button type="button" class="toggle-view" id="view-yearly">Yearly</button>
+                    </div>
+                </div>
+                
+                <div class="metrics-grid">
+                    <div class="metric-card income-metric">
+                        <span class="metric-label">Total Income</span>
+                        <div class="metric-value"><span id="dash-currency-income"></span><span id="dash-total-income">0.00</span><span class="trend-badge" id="trend-income"></span></div>
+                    </div>
+                    <div class="metric-card expense-metric">
+                        <span class="metric-label">Total Expenses</span>
+                        <div class="metric-value"><span id="dash-currency-expense"></span><span id="dash-total-expense">0.00</span><span class="trend-badge" id="trend-expense"></span></div>
+                    </div>
+                    <div class="metric-card balance-metric">
+                        <span class="metric-label">Net Balance</span>
+                        <div class="metric-value"><span id="dash-currency-balance"></span><span id="dash-total-balance">0.00</span></div>
+                    </div>
+                </div>
+
+                <div class="chart-wrapper">
+                    <canvas id="analyticsChart"></canvas>
+                </div>
+
+                <div class="advanced-charts-row">
+                    <div class="donut-card">
+                        <h3>Expenses by Category</h3>
+                        <div class="donut-wrapper">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="insights-card">
+                        <h3>AI Insights</h3>
+                        <ul class="insights-list" id="insights-list">
+                            <!-- Javascript fills insights -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Calendar Modal overlay -->
+    <div class="calendar-modal-overlay" id="calendar-modal-overlay" aria-hidden="true">
+        <div class="calendar-modal">
+            <div class="calendar-header">
+                <button class="cal-nav-btn" id="prev-month" aria-label="Previous Month">&lt;</button>
+                <h3 id="calendar-month-year">March 2026</h3>
+                <button class="cal-nav-btn" id="next-month" aria-label="Next Month">&gt;</button>
+            </div>
+            <div class="calendar-weekdays">
+                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div class="calendar-days" id="calendar-days">
+                <!-- Javascript injects days here -->
+            </div>
+            <div class="calendar-footer">
+<button type="button" class="close-modal-btn" id="close-calendar">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Currency Modal overlay -->
+    <div class="currency-modal-overlay" id="currency-modal-overlay" aria-hidden="true">
+        <div class="currency-modal">
+            <div class="modal-header">
+                <h3>Select Currency</h3>
+                <button type="button" class="close-modal" id="close-modal" aria-label="Close currency selector">&times;</button>
+            </div>
+            <div class="modal-search">
+                <input type="text" id="currency-search" placeholder="Search currency... 🔍">
+            </div>
+            <div class="currency-list" id="currency-list">
+                <!-- Javascript injects currencies here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+</html>
